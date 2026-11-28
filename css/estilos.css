@@ -749,3 +749,59 @@ body.texto-muy-grande textarea {
         padding: 16px;
     }
 }
+
+/* ==========================================
+   AVISO DE INACTIVIDAD
+========================================== */
+
+.modal-inactividad {
+    position: fixed;
+    inset: 0;
+    background: rgba(87, 51, 68, 0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    padding: 20px;
+}
+
+.contenido-inactividad {
+    background: #fff0f5;
+    color: #573344;
+    width: 100%;
+    max-width: 420px;
+    padding: 30px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(87, 51, 68, 0.2);
+}
+
+.contenido-inactividad h3 {
+    color: #c85a83;
+    margin-bottom: 15px;
+}
+
+.contenido-inactividad button {
+    background: #c85a83;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 15px;
+    margin-top: 12px;
+}
+
+.contenido-inactividad button:hover {
+    background: #8e3a5d;
+}
+
+#contadorInactividad {
+    font-weight: bold;
+    color: #8e3a5d;
+    margin-top: 12px;
+}
+
+.modal-inactividad.hidden {
+    display: none;
+}
