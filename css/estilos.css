@@ -157,13 +157,12 @@ textarea:focus {
     margin: 5px 0;
 }
 
- {
+.message {
     margin-top: 15px;
     padding: 12px;
     border-radius: 8px;
     display: none;
 }
-
 .message.success {
     display: block;
     background: #e6f5e9;
