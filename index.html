@@ -19,22 +19,31 @@
         <p>Un espacio para cuidar tus emociones y tu bienestar</p>
     </header>
 
-    <nav aria-label="Navegación principal">
-        <button type="button" data-seccion="inicio">Inicio</button>
-        <button type="button" data-seccion="registroCuenta">Crear cuenta</button>
-        <button type="button" data-seccion="iniciarSesion">Iniciar sesión</button>
-        <button type="button" data-seccion="registro">Registro emocional</button>
-        <button type="button" data-seccion="historial">Mi historial</button>
-        <button type="button" data-seccion="actividades">Actividades</button>
-        <button type="button" data-seccion="recursos">Recursos</button>
-        <button type="button" data-seccion="recordatorios">Recordatorios</button>
-        <button type="button" data-seccion="perfil">Mi perfil</button>
-        <button type="button" data-seccion="ajustes">Ajustes</button>
+   
+<nav aria-label="Navegación principal">
+    <button type="button" data-seccion="inicio">Inicio</button>
+    <button type="button" data-seccion="registroCuenta">Crear cuenta</button>
+    <button type="button" data-seccion="iniciarSesion">Iniciar sesión</button>
+    <button type="button" data-seccion="registro">Registro emocional</button>
+    <button type="button" data-seccion="historial">Mi historial</button>
+    <button type="button" data-seccion="actividades">Actividades</button>
+    <button type="button" data-seccion="recursos">Recursos</button>
+    <button type="button" data-seccion="recordatorios">Recordatorios</button>
+    <button type="button" data-seccion="perfil">Mi perfil</button>
+    <button type="button" data-seccion="ajustes">Ajustes</button>
 
-        <button type="button" id="btnCerrarSesion" hidden>
-            Cerrar sesión
-        </button>
-    </nav>
+    <button
+        type="button"
+        data-seccion="administracion"
+        id="btnAdministracion"
+        hidden>
+        Administración
+    </button>
+
+    <button type="button" id="btnCerrarSesion" hidden>
+        Cerrar sesión
+    </button>
+</nav>
 
     <main>
 
@@ -639,6 +648,26 @@
                 <p><strong>Tipo:</strong> Aplicación web</p>
             </article>
         </section>
+
+<!-- ADMINISTRACIÓN -->
+<section id="administracion" class="card hidden">
+    <h2>Panel de administración</h2>
+
+    <p>
+        Bienvenido al espacio de administración de
+        Take Care Of Your Mind Health.
+    </p>
+
+    <article class="resource">
+        <h3>Gestión de la aplicación</h3>
+        <p>
+            Desde este espacio se podrán gestionar las funciones
+            administrativas y los recursos generales de la aplicación.
+        </p>
+    </article>
+
+    <p id="mensajeAdministracion" role="status" aria-live="polite"></p>
+</section>
 
     </main>
 
