@@ -649,25 +649,152 @@
             </article>
         </section>
 
+
 <!-- ADMINISTRACIÓN -->
 <section id="administracion" class="card hidden">
+
     <h2>Panel de administración</h2>
 
     <p>
-        Bienvenido al espacio de administración de
-        Take Care Of Your Mind Health.
+        Desde este espacio puedes consultar y gestionar
+        las cuentas de los usuarios registrados.
     </p>
 
+    <!-- ESTADÍSTICAS -->
     <article class="resource">
-        <h3>Gestión de la aplicación</h3>
-        <p>
-            Desde este espacio se podrán gestionar las funciones
-            administrativas y los recursos generales de la aplicación.
-        </p>
+        <h3>Estadísticas de usuarios</h3>
+
+        <div class="estadisticas-admin">
+
+            <div class="dato-admin">
+                <h4>Total de usuarios</h4>
+                <p id="adminTotalUsuarios">0</p>
+            </div>
+
+            <div class="dato-admin">
+                <h4>Cuentas activas</h4>
+                <p id="adminUsuariosActivos">0</p>
+            </div>
+
+            <div class="dato-admin">
+                <h4>Cuentas desactivadas</h4>
+                <p id="adminUsuariosDesactivados">0</p>
+            </div>
+
+            <div class="dato-admin">
+                <h4>Administradores</h4>
+                <p id="adminTotalAdministradores">0</p>
+            </div>
+
+        </div>
     </article>
 
-    <p id="mensajeAdministracion" role="status" aria-live="polite"></p>
+    <!-- GESTIÓN DE USUARIOS -->
+    <article class="resource">
+
+        <h3>Gestión de usuarios</h3>
+
+        <p>
+            Consulta las cuentas registradas y busca usuarios
+            por su nombre o correo electrónico.
+        </p>
+
+        <form id="formBuscarUsuarios">
+
+            <label for="buscarUsuarioAdmin">
+                Buscar usuario:
+            </label>
+
+            <input
+                type="text"
+                id="buscarUsuarioAdmin"
+                name="termino"
+                maxlength="150"
+                placeholder="Escribe un usuario o correo"
+            >
+
+            <button type="submit" class="primary">
+                Buscar
+            </button>
+
+            <button
+                type="button"
+                id="btnMostrarTodosUsuarios">
+                Mostrar todos
+            </button>
+
+        </form>
+
+        <p
+            id="mensajeBusquedaAdmin"
+            class="message"
+            role="status"
+            aria-live="polite">
+        </p>
+
+        <!-- TABLA DE USUARIOS -->
+        <div class="tabla-admin-contenedor">
+
+            <table class="tabla-admin">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Usuario</th>
+                        <th>Correo</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tablaUsuariosAdmin">
+                    <tr>
+                        <td colspan="6">
+                            Cargando usuarios...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p
+            id="mensajeAdministracion"
+            class="message"
+            role="status"
+            aria-live="polite">
+        </p>
+
+    </article>
+
+    <!-- SEGURIDAD -->
+    <article class="resource">
+
+        <h3>Seguridad y privacidad</h3>
+
+        <ul>
+            <li>
+                Las contraseñas no se muestran en el panel.
+            </li>
+            <li>
+                Las cuentas administradoras están protegidas
+                contra la desactivación desde este apartado.
+            </li>
+            <li>
+                No se permite desactivar la propia cuenta.
+            </li>
+            <li>
+                Los registros emocionales y las reflexiones
+                de los usuarios permanecen privados.
+            </li>
+        </ul>
+
+    </article>
+
 </section>
+
 
     </main>
 
