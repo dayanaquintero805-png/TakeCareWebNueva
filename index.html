@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Take Care Of Your Mind Health, un espacio para cuidar tus emociones y bienestar.">
     <title>Take Care Of Your Mind Health</title>
-    
+
 <script src="https://unpkg.com/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 <link rel="stylesheet" href="css/estilos.css">
 <script src="js/Validaciones.js" defer></script>
@@ -647,8 +647,25 @@
             Take Care Of Your Mind Health ·
             Cuida tu bienestar emocional 💗
         </p>
+
     </footer>
+
+    <!-- AVISO DE INACTIVIDAD -->
+    <div id="avisoInactividad" class="modal-inactividad hidden">
+        <div class="contenido-inactividad">
+            <h3>¿Sigues ahí? 💗</h3>
+            <p>
+                Tu sesión está a punto de cerrarse por inactividad.
+            </p>
+            <p>
+                Si deseas continuar, selecciona el botón.
+            </p>
+            <button type="button" id="btnContinuarSesion">
+                Seguir conectada
+            </button>
+            <p id="contadorInactividad"></p>
+        </div>
+    </div>
 
 </body>
 </html>
-
