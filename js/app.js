@@ -712,8 +712,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const btnDescargarPDF =
         document.getElementById("btnDescargarPDF");
 
-        console.log("Botón PDF encontrado:", btnDescargarPDF);
-
     const mensajePDF =
         document.getElementById("mensajePDF");
 
