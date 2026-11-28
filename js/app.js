@@ -83,10 +83,9 @@ function iniciarControlInactividad() {
         return;
     }
 
-    temporizadorAviso = setTimeout(function () {
-        mostrarAvisoInactividad();
-    }, 10000);
-}
+temporizadorAviso = setTimeout(function () {
+    mostrarAvisoInactividad();
+}, 4 * 60 * 1000);
 
 function mostrarAvisoInactividad() {
     if (!usuarioActual || !avisoInactividad) {
@@ -116,7 +115,7 @@ function mostrarAvisoInactividad() {
                 true
             );
         }
-   }, 4 * 60 * 1000);
+}, 1000);
 }
 
 // ==========================================
