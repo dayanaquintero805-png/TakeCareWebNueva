@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", function () {
 
     console.log("Take Care: JavaScript cargado correctamente");
@@ -43,6 +44,40 @@ document.addEventListener("DOMContentLoaded", function () {
     let emocionSeleccionada = "";
     let usuarioActual = "";
     let rolActual = "";
+
+    // ==========================================
+    // ELEMENTOS DE ADMINISTRACIÓN
+    // ==========================================
+
+    const formularioBuscarUsuarios =
+        document.getElementById("formBuscarUsuarios");
+
+    const buscarUsuarioAdmin =
+        document.getElementById("buscarUsuarioAdmin");
+
+    const tablaUsuariosAdmin =
+        document.getElementById("tablaUsuariosAdmin");
+
+    const mensajeAdministracion =
+        document.getElementById("mensajeAdministracion");
+
+    const mensajeBusquedaAdmin =
+        document.getElementById("mensajeBusquedaAdmin");
+
+    const btnMostrarTodosUsuarios =
+        document.getElementById("btnMostrarTodosUsuarios");
+
+    const adminTotalUsuarios =
+        document.getElementById("adminTotalUsuarios");
+
+    const adminUsuariosActivos =
+        document.getElementById("adminUsuariosActivos");
+
+    const adminUsuariosDesactivados =
+        document.getElementById("adminUsuariosDesactivados");
+
+    const adminTotalAdministradores =
+        document.getElementById("adminTotalAdministradores");
 
     // ==========================================
     // CONTROL DE INACTIVIDAD
@@ -190,6 +225,7 @@ document.addEventListener("DOMContentLoaded", function () {
         emocionSeleccionada = "";
 
         actualizarAccesoAdministracion();
+        limpiarPanelAdministracion();
 
         if (botonCerrarSesion) {
             botonCerrarSesion.hidden = true;
@@ -253,6 +289,455 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // ==========================================
+    // MENSAJES
+    // ==========================================
+
+    function mostrarMensaje(elemento, texto, tipo) {
+        if (!elemento) return;
+
+        elemento.textContent = texto;
+        elemento.className = "message " + tipo;
+    }
+
+    function limpiarMensaje(elemento) {
+        if (!elemento) return;
+
+        elemento.textContent = "";
+        elemento.className = "message";
+    }
+
+    // ==========================================
+    // CONEXIÓN CON EL SERVIDOR
+    // ==========================================
+
+    async function enviarSolicitud(url, datos) {
+
+        const respuesta = await fetch(url, {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(datos)
+        });
+
+        let resultado = {};
+
+        try {
+            resultado = await respuesta.json();
+        } catch (error) {
+            resultado = {};
+        }
+
+        if (!respuesta.ok) {
+            throw new Error(
+                resultado.mensaje || "No fue posible completar la solicitud."
+            );
+        }
+
+        return resultado;
+    }
+
+    // ==========================================
+    // ADMINISTRACIÓN: SOLICITUDES
+    // ==========================================
+
+    async function solicitudAdmin(url, opciones = {}) {
+
+        const respuesta = await fetch(url, {
+            ...opciones,
+            credentials: "include",
+            headers: {
+                ...(opciones.headers || {})
+            }
+        });
+
+        let resultado = {};
+
+        try {
+            resultado = await respuesta.json();
+        } catch (error) {
+            resultado = {};
+        }
+
+        if (!respuesta.ok) {
+            throw new Error(
+                resultado.mensaje ||
+                "No fue posible completar la operación administrativa."
+            );
+        }
+
+        return resultado;
+    }
+
+    function mostrarMensajeAdmin(texto, tipo = "success") {
+        mostrarMensaje(mensajeAdministracion, texto, tipo);
+    }
+
+    // ==========================================
+    // ADMINISTRACIÓN: LIMPIAR PANEL
+    // ==========================================
+
+    function limpiarPanelAdministracion() {
+
+        if (tablaUsuariosAdmin) {
+            tablaUsuariosAdmin.replaceChildren();
+        }
+
+        limpiarMensaje(mensajeAdministracion);
+        limpiarMensaje(mensajeBusquedaAdmin);
+
+        if (adminTotalUsuarios) {
+            adminTotalUsuarios.textContent = "0";
+        }
+
+        if (adminUsuariosActivos) {
+            adminUsuariosActivos.textContent = "0";
+        }
+
+        if (adminUsuariosDesactivados) {
+            adminUsuariosDesactivados.textContent = "0";
+        }
+
+        if (adminTotalAdministradores) {
+            adminTotalAdministradores.textContent = "0";
+        }
+
+        if (buscarUsuarioAdmin) {
+            buscarUsuarioAdmin.value = "";
+        }
+    }
+
+    // ==========================================
+    // ADMINISTRACIÓN: ESTADÍSTICAS
+    // ==========================================
+
+    async function cargarEstadisticasAdmin() {
+
+        if (rolActual !== "ADMIN" || !usuarioActual) {
+            return;
+        }
+
+        try {
+
+            const datos = await solicitudAdmin(
+                API_URL + "/admin/estadisticas"
+            );
+
+            if (adminTotalUsuarios) {
+                adminTotalUsuarios.textContent =
+                    datos.totalUsuarios ?? 0;
+            }
+
+            if (adminUsuariosActivos) {
+                adminUsuariosActivos.textContent =
+                    datos.usuariosActivos ?? 0;
+            }
+
+            if (adminUsuariosDesactivados) {
+                adminUsuariosDesactivados.textContent =
+                    datos.usuariosDesactivados ?? 0;
+            }
+
+            if (adminTotalAdministradores) {
+                adminTotalAdministradores.textContent =
+                    datos.administradores ?? 0;
+            }
+
+        } catch (error) {
+
+            console.error("Error al cargar estadísticas:", error);
+            mostrarMensajeAdmin(error.message, "error");
+
+        }
+    }
+
+    // ==========================================
+    // ADMINISTRACIÓN: CREAR CELDAS
+    // ==========================================
+
+    function crearCelda(texto) {
+
+        const celda = document.createElement("td");
+        celda.textContent = texto ?? "";
+
+        return celda;
+    }
+
+    // ==========================================
+    // ADMINISTRACIÓN: LISTAR USUARIOS
+    // ==========================================
+
+    async function cargarUsuariosAdmin(
+        url = API_URL + "/admin/usuarios"
+    ) {
+
+        if (!tablaUsuariosAdmin) return;
+
+        if (rolActual !== "ADMIN" || !usuarioActual) {
+            return;
+        }
+
+        tablaUsuariosAdmin.replaceChildren();
+
+        const filaCarga = document.createElement("tr");
+        const celdaCarga = document.createElement("td");
+
+        celdaCarga.colSpan = 6;
+        celdaCarga.textContent = "Cargando usuarios...";
+
+        filaCarga.appendChild(celdaCarga);
+        tablaUsuariosAdmin.appendChild(filaCarga);
+
+        try {
+
+            const usuarios = await solicitudAdmin(url);
+
+            tablaUsuariosAdmin.replaceChildren();
+
+            if (!Array.isArray(usuarios) || usuarios.length === 0) {
+
+                const fila = document.createElement("tr");
+                const celda = document.createElement("td");
+
+                celda.colSpan = 6;
+                celda.textContent = "No se encontraron usuarios.";
+
+                fila.appendChild(celda);
+                tablaUsuariosAdmin.appendChild(fila);
+
+                return;
+            }
+
+            usuarios.forEach(function (usuario) {
+
+                const fila = document.createElement("tr");
+
+                fila.appendChild(crearCelda(usuario.id));
+                fila.appendChild(crearCelda(usuario.usuario));
+                fila.appendChild(crearCelda(usuario.correo || "No registrado"));
+                fila.appendChild(crearCelda(usuario.rol));
+
+                fila.appendChild(
+                    crearCelda(usuario.activo ? "Activo" : "Desactivado")
+                );
+
+                const celdaAcciones = document.createElement("td");
+                const botonAccion = document.createElement("button");
+
+                botonAccion.type = "button";
+
+                const esMiCuenta =
+                    usuario.usuario === usuarioActual;
+
+                const esAdministrador =
+                    String(usuario.rol).toUpperCase() === "ADMIN";
+
+                if (usuario.activo) {
+
+                    botonAccion.textContent = "Desactivar";
+
+                    botonAccion.disabled =
+                        esMiCuenta || esAdministrador;
+
+                    botonAccion.addEventListener("click", function () {
+                        cambiarEstadoUsuario(
+                            usuario.id,
+                            "desactivar",
+                            usuario.usuario
+                        );
+                    });
+
+                    if (esMiCuenta) {
+                        botonAccion.title =
+                            "No puedes desactivar tu propia cuenta.";
+                    } else if (esAdministrador) {
+                        botonAccion.title =
+                            "Las cuentas administradoras están protegidas.";
+                    }
+
+                } else {
+
+                    botonAccion.textContent = "Activar";
+
+                    botonAccion.addEventListener("click", function () {
+                        cambiarEstadoUsuario(
+                            usuario.id,
+                            "activar",
+                            usuario.usuario
+                        );
+                    });
+
+                }
+
+                celdaAcciones.appendChild(botonAccion);
+                fila.appendChild(celdaAcciones);
+
+                tablaUsuariosAdmin.appendChild(fila);
+
+            });
+
+        } catch (error) {
+
+            console.error("Error al cargar usuarios:", error);
+
+            tablaUsuariosAdmin.replaceChildren();
+
+            const fila = document.createElement("tr");
+            const celda = document.createElement("td");
+
+            celda.colSpan = 6;
+            celda.textContent =
+                "No fue posible cargar los usuarios.";
+
+            fila.appendChild(celda);
+            tablaUsuariosAdmin.appendChild(fila);
+
+            mostrarMensajeAdmin(error.message, "error");
+
+        }
+    }
+
+    // ==========================================
+    // ADMINISTRACIÓN: ACTIVAR O DESACTIVAR
+    // ==========================================
+
+    async function cambiarEstadoUsuario(id, accion, nombreUsuario) {
+
+        if (rolActual !== "ADMIN" || !usuarioActual) {
+            mostrarMensajeAdmin(
+                "No tienes permisos para realizar esta acción.",
+                "error"
+            );
+            return;
+        }
+
+        const confirmacion = accion === "desactivar"
+            ? "¿Deseas desactivar la cuenta de " + nombreUsuario + "?"
+            : "¿Deseas reactivar la cuenta de " + nombreUsuario + "?";
+
+        if (!window.confirm(confirmacion)) {
+            return;
+        }
+
+        try {
+
+            const resultado = await solicitudAdmin(
+                API_URL + "/admin/usuarios/" + id + "/" + accion,
+                {
+                    method: "PUT"
+                }
+            );
+
+            mostrarMensajeAdmin(
+                resultado.mensaje || "Operación realizada correctamente.",
+                "success"
+            );
+
+            await Promise.all([
+                cargarEstadisticasAdmin(),
+                cargarUsuariosAdmin()
+            ]);
+
+        } catch (error) {
+
+            mostrarMensajeAdmin(error.message, "error");
+
+        }
+    }
+
+    // ==========================================
+    // ADMINISTRACIÓN: BUSCAR USUARIOS
+    // ==========================================
+
+    if (formularioBuscarUsuarios) {
+
+        formularioBuscarUsuarios.addEventListener(
+            "submit",
+            async function (evento) {
+
+                evento.preventDefault();
+
+                if (rolActual !== "ADMIN" || !usuarioActual) {
+                    return;
+                }
+
+                const termino = buscarUsuarioAdmin.value.trim();
+
+                if (!termino) {
+
+                    mostrarMensaje(
+                        mensajeBusquedaAdmin,
+                        "Escribe un usuario o correo para buscar.",
+                        "error"
+                    );
+
+                    return;
+                }
+
+                limpiarMensaje(mensajeBusquedaAdmin);
+
+                await cargarUsuariosAdmin(
+                    API_URL + "/admin/usuarios/buscar?termino=" +
+                    encodeURIComponent(termino)
+                );
+
+            }
+        );
+
+    }
+
+    // ==========================================
+    // ADMINISTRACIÓN: MOSTRAR TODOS
+    // ==========================================
+
+    if (btnMostrarTodosUsuarios) {
+
+        btnMostrarTodosUsuarios.addEventListener(
+            "click",
+            async function () {
+
+                if (rolActual !== "ADMIN" || !usuarioActual) {
+                    return;
+                }
+
+                if (buscarUsuarioAdmin) {
+                    buscarUsuarioAdmin.value = "";
+                }
+
+                limpiarMensaje(mensajeBusquedaAdmin);
+
+                await cargarUsuariosAdmin();
+
+            }
+        );
+
+    }
+
+    // ==========================================
+    // ADMINISTRACIÓN: CARGAR PANEL
+    // ==========================================
+
+    async function mostrarPanelAdministracion() {
+
+        if (rolActual !== "ADMIN" || !usuarioActual) {
+            return;
+        }
+
+        limpiarMensaje(mensajeBusquedaAdmin);
+        limpiarMensaje(mensajeAdministracion);
+
+        if (buscarUsuarioAdmin) {
+            buscarUsuarioAdmin.value = "";
+        }
+
+        await Promise.all([
+            cargarEstadisticasAdmin(),
+            cargarUsuariosAdmin()
+        ]);
+    }
+
+    // ==========================================
     // NAVEGACIÓN ENTRE SECCIONES
     // ==========================================
 
@@ -310,15 +795,28 @@ document.addEventListener("DOMContentLoaded", function () {
         if (id === "ajustes") {
             actualizarEstadoNotificaciones();
         }
+
+        if (id === "administracion" && usuarioActual && rolActual === "ADMIN") {
+            mostrarPanelAdministracion();
+        }
     }
 
-    // Conectar los botones del menú con sus secciones.
     botonesNavegacion.forEach(function (boton) {
         boton.addEventListener("click", function () {
             const seccion = boton.dataset.seccion;
             mostrarSeccion(seccion);
         });
     });
+
+    // ==========================================
+    // BOTÓN RECUPERAR CONTRASEÑA
+    // ==========================================
+
+    if (btnRecuperarContrasena) {
+        btnRecuperarContrasena.addEventListener("click", function () {
+            mostrarSeccion("recuperarContrasena");
+        });
+    }
 
     // ==========================================
     // RECUPERAR CONTRASEÑA
@@ -370,12 +868,19 @@ document.addEventListener("DOMContentLoaded", function () {
     // ==========================================
 
     if (formularioNuevaContrasena) {
+
         formularioNuevaContrasena.addEventListener("submit", async function (event) {
+
             event.preventDefault();
 
-            const campoContrasena = document.getElementById("contrasenaNueva");
-            const campoConfirmacion = document.getElementById("confirmarContrasena");
-            const mensajeNueva = document.getElementById("mensajeNuevaContrasena");
+            const campoContrasena =
+                document.getElementById("contrasenaNueva");
+
+            const campoConfirmacion =
+                document.getElementById("confirmarContrasena");
+
+            const mensajeNueva =
+                document.getElementById("mensajeNuevaContrasena");
 
             if (!campoContrasena || !campoConfirmacion || !mensajeNueva) {
                 return;
@@ -410,6 +915,7 @@ document.addEventListener("DOMContentLoaded", function () {
             mensajeNueva.textContent = "Actualizando contraseña...";
 
             try {
+
                 const resultado = await enviarSolicitud(
                     `${API_URL}/auth/restablecer`,
                     {
@@ -431,65 +937,16 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
 
             } catch (error) {
+
                 mensajeNueva.className = "message error";
                 mensajeNueva.textContent =
                     error.message && error.message.includes("Failed to fetch")
                         ? "No se pudo conectar con el servidor. Inténtalo nuevamente."
                         : (error.message || "No fue posible actualizar la contraseña. El enlace puede haber expirado.");
             }
-        });
-    }
 
-    // ==========================================
-    // MENSAJES
-    // ==========================================
-
-    function mostrarMensaje(elemento, texto, tipo) {
-
-        if (!elemento) return;
-
-        elemento.textContent = texto;
-        elemento.className = "message " + tipo;
-    }
-
-    function limpiarMensaje(elemento) {
-
-        if (!elemento) return;
-
-        elemento.textContent = "";
-        elemento.className = "message";
-    }
-
-    // ==========================================
-    // CONEXIÓN CON EL SERVIDOR
-    // ==========================================
-
-    async function enviarSolicitud(url, datos) {
-
-        const respuesta = await fetch(url, {
-            method: "POST",
-            credentials: "include",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(datos)
         });
 
-        let resultado = {};
-
-        try {
-            resultado = await respuesta.json();
-        } catch (error) {
-            resultado = {};
-        }
-
-        if (!respuesta.ok) {
-            throw new Error(
-                resultado.mensaje || "No fue posible completar la solicitud."
-            );
-        }
-
-        return resultado;
     }
 
     // ==========================================
@@ -633,7 +1090,8 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
     }
-        // ==========================================
+
+    // ==========================================
     // CERRAR SESIÓN
     // ==========================================
 
@@ -694,9 +1152,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (comentario && contador) {
 
         comentario.addEventListener("input", function () {
-
             contador.textContent = comentario.value.length + "/250";
-
         });
 
     }
@@ -721,7 +1177,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
 
                 mostrarSeccion("iniciarSesion");
-
                 return;
             }
 
@@ -774,11 +1229,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
                 if (!respuesta.ok) {
-
                     throw new Error(
                         resultado.mensaje || "No se pudo guardar el registro."
                     );
-
                 }
 
                 mostrarMensaje(
@@ -788,7 +1241,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
 
                 formularioRegistro.reset();
-
                 emocionSeleccionada = "";
 
                 botonesEmociones.forEach(function (boton) {
@@ -830,12 +1282,10 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!usuarioActual) {
 
             const texto = document.createElement("p");
-
             texto.textContent =
                 "Inicia sesión para consultar tu historial.";
 
             historial.appendChild(texto);
-
             return;
         }
 
@@ -857,12 +1307,10 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!Array.isArray(registros) || registros.length === 0) {
 
                 const texto = document.createElement("p");
-
                 texto.textContent =
                     "Todavía no tienes registros emocionales.";
 
                 historial.appendChild(texto);
-
                 return;
             }
 
@@ -882,7 +1330,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 detalle.textContent = registro.comentario || "";
 
                 tarjeta.append(fecha, emocion, detalle);
-
                 historial.appendChild(tarjeta);
 
             });
@@ -1008,7 +1455,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     }
 
                     pdf.text(lineas, 15, posicionY);
-
                     posicionY += lineas.length * 6;
                 }
 
@@ -1324,7 +1770,6 @@ document.addEventListener("DOMContentLoaded", function () {
                         : "Fecha no disponible";
 
                     tarjeta.append(titulo, contenido, fecha);
-
                     listaReflexiones.appendChild(tarjeta);
 
                 });
@@ -1377,7 +1822,6 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             btnGuardarReflexion.disabled = true;
-
             mensajeReflexion.textContent = "Guardando reflexión...";
 
             try {
@@ -1478,15 +1922,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
             perfilUsuario.value = usuarioActual;
 
-            mensajePerfil.textContent =
-                "Tu sesión está iniciada correctamente.";
+            if (mensajePerfil) {
+                mensajePerfil.textContent =
+                    "Tu sesión está iniciada correctamente.";
+            }
 
         } else {
 
             perfilUsuario.value = "";
 
-            mensajePerfil.textContent =
-                "Inicia sesión para consultar tu perfil.";
+            if (mensajePerfil) {
+                mensajePerfil.textContent =
+                    "Inicia sesión para consultar tu perfil.";
+            }
 
         }
 
@@ -1758,6 +2206,8 @@ document.addEventListener("DOMContentLoaded", function () {
     // ==========================================
 
     actualizarAccesoAdministracion();
+
+    limpiarPanelAdministracion();
 
     if (tokenRecuperacion) {
         mostrarSeccion("nuevaContrasena");
