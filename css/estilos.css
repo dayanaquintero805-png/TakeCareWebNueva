@@ -805,3 +805,231 @@ body.texto-muy-grande textarea {
 .modal-inactividad.hidden {
     display: none;
 }
+
+
+/* ==========================================
+   PANEL DE ADMINISTRACIÓN
+========================================== */
+
+#administracion {
+    width: 100%;
+}
+
+#administracion .encabezado-seccion {
+    margin-bottom: 25px;
+}
+
+/* Tarjetas de estadísticas */
+
+#administracion .estadisticas-admin {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin: 20px 0 25px;
+}
+
+#administracion .dato-admin {
+    background: #fff0f5;
+    border: 1px solid #f2b6cb;
+    border-radius: 14px;
+    padding: 18px 12px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+#administracion .dato-admin strong,
+#administracion .dato-admin span {
+    display: block;
+}
+
+#administracion .dato-admin strong {
+    color: #a8426b;
+    font-size: 27px;
+    margin-bottom: 5px;
+}
+
+#administracion .dato-admin span {
+    color: #76566a;
+    font-size: 13px;
+}
+
+/* Búsqueda de usuarios */
+
+#administracion #formBuscarUsuarios {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0;
+}
+
+#administracion #formBuscarUsuarios label {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+#administracion #buscarUsuarioAdmin {
+    flex: 1;
+    min-width: 180px;
+    padding: 12px;
+    border: 1px solid #dba3b8;
+    border-radius: 9px;
+    font: inherit;
+    color: #573344;
+}
+
+#administracion #buscarUsuarioAdmin:focus {
+    outline: 2px solid #c85a83;
+    outline-offset: 2px;
+}
+
+#administracion #formBuscarUsuarios button,
+#administracion #btnMostrarTodosUsuarios {
+    border: none;
+    border-radius: 9px;
+    padding: 12px 18px;
+    background: #c85a83;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#administracion #formBuscarUsuarios button:hover,
+#administracion #btnMostrarTodosUsuarios:hover {
+    background: #8e3a5d;
+}
+
+/* Tabla de usuarios */
+
+#administracion .tabla-admin-contenedor {
+    width: 100%;
+    overflow-x: auto;
+    margin: 20px 0;
+    border: 1px solid #f2b6cb;
+    border-radius: 12px;
+    background: white;
+}
+
+#administracion table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    background: white;
+}
+
+#administracion table th {
+    background: #f9d5e2;
+    color: #8e3a5d;
+    padding: 13px 10px;
+    text-align: left;
+    font-size: 14px;
+}
+
+#administracion table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #f5e4eb;
+    color: #573344;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+#administracion table tr:last-child td {
+    border-bottom: none;
+}
+
+#administracion table tbody tr:hover {
+    background: #fff8fb;
+}
+
+/* Botones de acciones */
+
+#administracion table td button {
+    border: 1px solid #c85a83;
+    border-radius: 8px;
+    padding: 8px 12px;
+    background: #fff0f5;
+    color: #8e3a5d;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#administracion table td button:hover:not(:disabled) {
+    background: #f2b6cb;
+}
+
+#administracion table td button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Mensajes administrativos */
+
+#administracion #mensajeAdministracion,
+#administracion #mensajeBusquedaAdmin {
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+/* Información de privacidad */
+
+#administracion .aviso-privacidad {
+    background: #fff0f5;
+    border-left: 4px solid #c85a83;
+    border-radius: 9px;
+    padding: 15px;
+    margin-top: 22px;
+    color: #8e3a5d;
+    font-size: 14px;
+}
+
+/* Adaptación para pantallas pequeñas */
+
+@media (max-width: 650px) {
+
+    #administracion .estadisticas-admin {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #administracion #formBuscarUsuarios {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    #administracion #formBuscarUsuarios button,
+    #administracion #btnMostrarTodosUsuarios {
+        width: 100%;
+    }
+
+    #administracion #buscarUsuarioAdmin {
+        width: 100%;
+    }
+
+    #administracion .tabla-admin-contenedor {
+        overflow-x: auto;
+    }
+
+}
+
+@media (max-width: 350px) {
+
+    #administracion .estadisticas-admin {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* Ajuste de textos de las estadísticas administrativas */
+
+#administracion .dato-admin h4 {
+    color: #76566a;
+    font-size: 13px;
+    font-weight: normal;
+    margin: 0 0 8px;
+}
+
+#administracion .dato-admin p {
+    color: #a8426b;
+    font-size: 27px;
+    font-weight: bold;
+    margin: 0;
+}
