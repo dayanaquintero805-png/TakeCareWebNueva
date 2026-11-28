@@ -85,7 +85,7 @@ function iniciarControlInactividad() {
 
     temporizadorAviso = setTimeout(function () {
         mostrarAvisoInactividad();
-    }, 4 * 60 * 1000);
+    }, 10000);
 }
 
 function mostrarAvisoInactividad() {
