@@ -704,6 +704,178 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+
+    // ==========================================
+    // DESCARGAR REPORTE DE HISTORIAL EN PDF
+    // ==========================================
+
+    const btnDescargarPDF =
+        document.getElementById("btnDescargarPDF");
+
+    const mensajePDF =
+        document.getElementById("mensajePDF");
+
+    if (btnDescargarPDF) {
+
+        btnDescargarPDF.addEventListener("click", async function () {
+
+            if (!usuarioActual) {
+                if (mensajePDF) {
+                    mensajePDF.textContent =
+                        "Debes iniciar sesión para descargar tu reporte.";
+                }
+                return;
+            }
+
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                if (mensajePDF) {
+                    mensajePDF.textContent =
+                        "No se pudo cargar la herramienta para generar el PDF.";
+                }
+                return;
+            }
+
+            btnDescargarPDF.disabled = true;
+
+            if (mensajePDF) {
+                mensajePDF.textContent =
+                    "Generando tu reporte...";
+            }
+
+            try {
+
+                const respuesta = await fetch(
+                    API_URL + "/registros/" + encodeURIComponent(usuarioActual),
+                    {
+                        credentials: "include"
+                    }
+                );
+
+                if (!respuesta.ok) {
+                    throw new Error("No se pudieron consultar los registros.");
+                }
+
+                const registros = await respuesta.json();
+
+                if (!Array.isArray(registros) || registros.length === 0) {
+                    if (mensajePDF) {
+                        mensajePDF.textContent =
+                            "No tienes registros emocionales para generar el reporte.";
+                    }
+                    return;
+                }
+
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF();
+
+                let posicionY = 20;
+
+                pdf.setFont("helvetica", "bold");
+                pdf.setFontSize(18);
+                pdf.text("Take Care Of Your Mind Health", 15, posicionY);
+
+                posicionY += 10;
+
+                pdf.setFontSize(14);
+                pdf.text("Reporte de historial emocional", 15, posicionY);
+
+                posicionY += 10;
+
+                pdf.setFont("helvetica", "normal");
+                pdf.setFontSize(10);
+
+                pdf.text("Usuario: " + usuarioActual, 15, posicionY);
+                posicionY += 7;
+
+                pdf.text(
+                    "Fecha de generación: " +
+                    new Date().toLocaleDateString("es-CO"),
+                    15,
+                    posicionY
+                );
+
+                posicionY += 12;
+
+                function agregarTexto(texto, negrita = false) {
+
+                    pdf.setFont(
+                        "helvetica",
+                        negrita ? "bold" : "normal"
+                    );
+
+                    const lineas = pdf.splitTextToSize(
+                        String(texto),
+                        180
+                    );
+
+                    if (posicionY + lineas.length * 6 > 280) {
+                        pdf.addPage();
+                        posicionY = 20;
+                    }
+
+                    pdf.text(lineas, 15, posicionY);
+
+                    posicionY += lineas.length * 6;
+                }
+
+                registros.forEach(function (registro, indice) {
+
+                    agregarTexto(
+                        "Registro " + (indice + 1),
+                        true
+                    );
+
+                    agregarTexto("Fecha: " + (registro.fecha || "No disponible"));
+
+                    agregarTexto(
+                        "Estado de ánimo: " +
+                        (registro.estadoAnimo || "No disponible")
+                    );
+
+                    agregarTexto(
+                        "Comentario: " +
+                        (registro.comentario || "Sin comentario")
+                    );
+
+                    posicionY += 6;
+
+                    if (posicionY > 275 && indice < registros.length - 1) {
+                        pdf.addPage();
+                        posicionY = 20;
+                    }
+
+                });
+
+                const nombreArchivo =
+                    usuarioActual.replace(/[^a-zA-Z0-9_-]/g, "_");
+
+                pdf.save("reporte-emocional-" + nombreArchivo + ".pdf");
+
+                if (mensajePDF) {
+                    mensajePDF.textContent =
+                        "Tu reporte PDF se ha generado correctamente.";
+                }
+
+            } catch (error) {
+
+                console.error("Error al generar el PDF:", error);
+
+                if (mensajePDF) {
+                    mensajePDF.textContent =
+                        "No fue posible generar el reporte. Inténtalo nuevamente.";
+                }
+
+            } finally {
+
+                btnDescargarPDF.disabled = false;
+
+            }
+
+        });
+
+    }
+
+
     // ==========================================
     // ACTIVIDAD DE RESPIRACIÓN
     // ==========================================
