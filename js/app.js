@@ -1767,11 +1767,12 @@ if (botonCerrarSesion) {
     // INICIAR APLICACIÓN
     // ==========================================
 
-    if (tokenRecuperacion) {
-        mostrarSeccion("nuevaContrasena");
-    } else {
-        mostrarSeccion("inicio");
-    }
+if (tokenRecuperacion) {
+    mostrarSeccion("nuevaContrasena");
+} else {
+    mostrarSeccion("inicio");
+}
 
-    actualizarEstadoNotificaciones();
+actualizarEstadoNotificaciones();
+
 });
