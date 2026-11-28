@@ -1774,4 +1774,4 @@ if (tokenRecuperacion) {
 }
 
 actualizarEstadoNotificaciones();
-};
+});
