@@ -43,6 +43,216 @@ document.addEventListener("DOMContentLoaded", function () {
     let usuarioActual = "";
 
     // ==========================================
+// CONTROL DE INACTIVIDAD
+// ==========================================
+
+const avisoInactividad = document.getElementById("avisoInactividad");
+const btnContinuarSesion = document.getElementById("btnContinuarSesion");
+const contadorInactividad = document.getElementById("contadorInactividad");
+
+let temporizadorAviso = null;
+let temporizadorCierre = null;
+let ultimoPingServidor = 0;
+let cuentaRegresiva = 60;
+
+// ==========================================
+// FUNCIONES DE CONTROL DE INACTIVIDAD
+// ==========================================
+
+function limpiarTemporizadoresInactividad() {
+    clearTimeout(temporizadorAviso);
+    clearInterval(temporizadorCierre);
+    temporizadorAviso = null;
+    temporizadorCierre = null;
+}
+
+function ocultarAvisoInactividad() {
+    if (avisoInactividad) {
+        avisoInactividad.classList.add("hidden");
+    }
+
+    clearInterval(temporizadorCierre);
+    temporizadorCierre = null;
+}
+
+function iniciarControlInactividad() {
+    limpiarTemporizadoresInactividad();
+    ocultarAvisoInactividad();
+
+    if (!usuarioActual) {
+        return;
+    }
+
+    temporizadorAviso = setTimeout(function () {
+        mostrarAvisoInactividad();
+    }, 4 * 60 * 1000);
+}
+
+function mostrarAvisoInactividad() {
+    if (!usuarioActual || !avisoInactividad) {
+        return;
+    }
+
+    avisoInactividad.classList.remove("hidden");
+
+    cuentaRegresiva = 60;
+
+    if (contadorInactividad) {
+        contadorInactividad.textContent =
+            "La sesión se cerrará en " + cuentaRegresiva + " segundos.";
+    }
+
+    temporizadorCierre = setInterval(function () {
+        cuentaRegresiva--;
+
+        if (contadorInactividad) {
+            contadorInactividad.textContent =
+                "La sesión se cerrará en " + cuentaRegresiva + " segundos.";
+        }
+
+        if (cuentaRegresiva <= 0) {
+            finalizarSesion(
+                "Tu sesión se cerró por inactividad.",
+                true
+            );
+        }
+    }, 1000);
+}
+
+// ==========================================
+// RENOVAR SESIÓN EN EL SERVIDOR
+// ==========================================
+
+async function renovarSesionServidor() {
+    try {
+        const respuesta = await fetch(`${API_URL}/auth/mantener-sesion`, {
+            method: "POST",
+            credentials: "include"
+        });
+
+        return respuesta.ok;
+    } catch (error) {
+        console.error("No se pudo comprobar la sesión:", error);
+        return false;
+    }
+}
+
+// ==========================================
+// REGISTRAR ACTIVIDAD DEL USUARIO
+// ==========================================
+
+async function registrarActividad() {
+    if (!usuarioActual || (avisoInactividad &&
+        !avisoInactividad.classList.contains("hidden"))) {
+        return;
+    }
+
+    iniciarControlInactividad();
+
+    if (Date.now() - ultimoPingServidor >= 60000) {
+        const sesionActiva = await renovarSesionServidor();
+
+        if (!sesionActiva) {
+            finalizarSesion(
+                "Tu sesión expiró. Inicia sesión nuevamente.",
+                false
+            );
+            return;
+        }
+
+        ultimoPingServidor = Date.now();
+    }
+}
+
+// ==========================================
+// CERRAR SESIÓN DEL USUARIO
+// ==========================================
+
+async function finalizarSesion(
+    mensajeCierre,
+    avisarServidor = true
+) {
+    limpiarTemporizadoresInactividad();
+    ocultarAvisoInactividad();
+
+    if (avisarServidor) {
+        try {
+            await fetch(`${API_URL}/auth/logout`, {
+                method: "POST",
+                credentials: "include"
+            });
+        } catch (error) {
+            console.error("No se pudo cerrar la sesión:", error);
+        }
+    }
+
+    usuarioActual = "";
+    emocionSeleccionada = "";
+
+    if (botonCerrarSesion) {
+        botonCerrarSesion.hidden = true;
+    }
+
+    botonesEmociones.forEach(function (boton) {
+        boton.classList.remove("seleccionada");
+    });
+
+    if (formularioRegistro) {
+        formularioRegistro.reset();
+    }
+
+    if (contador) {
+        contador.textContent = "0/250";
+    }
+
+    if (historial) {
+        historial.replaceChildren();
+    }
+
+    mostrarSeccion("inicio");
+
+    mostrarMensaje(mensaje, mensajeCierre, "success");
+}
+
+// ==========================================
+// BOTÓN PARA CONTINUAR LA SESIÓN
+// ==========================================
+
+if (btnContinuarSesion) {
+    btnContinuarSesion.addEventListener("click", async function () {
+        btnContinuarSesion.disabled = true;
+        btnContinuarSesion.textContent = "Comprobando sesión...";
+
+        const sesionActiva = await renovarSesionServidor();
+
+        btnContinuarSesion.disabled = false;
+        btnContinuarSesion.textContent = "Seguir conectada";
+
+        if (sesionActiva) {
+            ocultarAvisoInactividad();
+            ultimoPingServidor = Date.now();
+            iniciarControlInactividad();
+
+        } else {
+            finalizarSesion(
+                "Tu sesión expiró. Inicia sesión nuevamente.",
+                false
+            );
+        }
+    });
+}
+
+// ==========================================
+// DETECTAR ACTIVIDAD DEL USUARIO
+// ==========================================
+
+["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (evento) {
+    document.addEventListener(evento, registrarActividad, {
+        passive: true
+    });
+});
+
+    // ==========================================
     // NAVEGACIÓN ENTRE SECCIONES
     // ==========================================
 
@@ -381,6 +591,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
 
                 usuarioActual = usuario;
+                ultimoPingServidor = Date.now();
+                iniciarControlInactividad();
+                
 
                 if (botonCerrarSesion) {
                     botonCerrarSesion.hidden = false;
@@ -419,43 +632,18 @@ document.addEventListener("DOMContentLoaded", function () {
     // CERRAR SESIÓN
     // ==========================================
 
-    if (botonCerrarSesion) {
+if (botonCerrarSesion) {
 
-        botonCerrarSesion.addEventListener("click", function () {
+    botonCerrarSesion.addEventListener("click", function () {
 
-            usuarioActual = "";
-            emocionSeleccionada = "";
+        finalizarSesion(
+            "Sesión cerrada correctamente.",
+            true
+        );
 
-            botonCerrarSesion.hidden = true;
+    });
 
-            botonesEmociones.forEach(function (boton) {
-                boton.classList.remove("selected");
-            });
-
-            if (formularioRegistro) {
-                formularioRegistro.reset();
-            }
-
-            if (contador) {
-                contador.textContent = "0/250";
-            }
-
-            if (historial) {
-                historial.replaceChildren();
-            }
-
-            mostrarSeccion("inicio");
-
-            mostrarMensaje(
-                mensaje,
-                "Sesión cerrada correctamente.",
-                "success"
-            );
-
-        });
-
-    }
-
+}
     // ==========================================
     // SELECCIÓN DE EMOCIONES
     // ==========================================
@@ -597,9 +785,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 emocionSeleccionada = "";
 
-                botonesEmociones.forEach(function (boton) {
-                    boton.classList.remove("selected");
-                });
+    botonesEmociones.forEach(function (boton) {
+    boton.classList.remove("selected");
+});
 
                 contador.textContent = "0/250";
 
