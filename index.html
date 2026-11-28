@@ -299,15 +299,24 @@
         </section>
 
         <!-- HISTORIAL -->
-        <section id="historial" class="card hidden">
-            <h2>Mi historial emocional</h2>
+<section id="historial" class="card hidden">
+    <h2>Mi historial emocional</h2>
 
-            <p>
-                Aquí puedes consultar los registros que has guardado.
-            </p>
+    <p>
+        Aquí puedes consultar los registros que has guardado.
+    </p>
 
-            <div id="listaHistorial"></div>
-        </section>
+    <button
+        type="button"
+        id="btnDescargarPDF"
+        class="primary">
+        Descargar reporte PDF
+    </button>
+
+    <p id="mensajePDF" class="message" role="status" aria-live="polite"></p>
+
+    <div id="listaHistorial"></div>
+</section>
 
         <!-- ACTIVIDADES -->
         <section id="actividades" class="card hidden">
